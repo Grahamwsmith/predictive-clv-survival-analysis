@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Analytics — Predictive CLV Dashboard</title>
+    <meta name="description" content="Customer retention and predictive lifetime value analytics dashboard powered by XGBoost and Gamma-Gamma models on the DataCo Supply Chain dataset.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PapaParse for CSV reading -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-aurora"></div>
+    <div class="container">
+        <header class="glass-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FF3366" />
+                            <stop offset="100%" stop-color="#7C3AED" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                </svg>
+                <h1>Pulse Analytics</h1>
+            </div>
+            <nav>
+                <span class="badge">Predictive CLV Module</span>
+            </nav>
+        </header>
+
+        <!-- Methodology Disclaimer -->
+        <div class="methodology-note glass-panel">
+            <div class="methodology-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+            <div class="methodology-text">
+                <strong>Methodology Note:</strong> This dataset (DataCo Smart Supply Chain) represents B2B procurement transactions, not a non-contractual B2C funnel. The BG/NBD probabilistic model was replaced with an XGBoost classifier + exponential decay scoring, which are more appropriate for structured B2B purchasing cadences. The <em>Retention Decay Curve</em> below visualises the empirical decay in customer activity using a half-life of 270 days, calibrated to the observed median tenure of this dataset.
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card glass-panel">
+                <h3 class="kpi-title">Total Customers Analyzed</h3>
+                <p class="kpi-value" id="kpi-total">-</p>
+            </div>
+            <div class="kpi-card glass-panel">
+                <h3 class="kpi-title">Avg Expected Value (6M)</h3>
+                <p class="kpi-value" id="kpi-avg-clv">-</p>
+            </div>
+            <div class="kpi-card glass-panel">
+                <h3 class="kpi-title">Avg Decay Retention Score</h3>
+                <p class="kpi-value" id="kpi-avg-retention">-</p>
+            </div>
+            <div class="kpi-card glass-panel">
+                <h3 class="kpi-title">High Risk Customers</h3>
+                <p class="kpi-value" id="kpi-high-risk">-</p>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container glass-panel">
+                <div class="chart-header">
+                    <h2>Customer Value Matrix</h2>
+                    <p class="subtitle">Expected 6M Purchases vs Expected 6M Value — coloured by Decay Retention Score</p>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="scatterChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container glass-panel">
+                <div class="chart-header">
+                    <h2>Retention Decay Curve</h2>
+                    <p class="subtitle">Empirical exponential decay — customers binned by days since last order</p>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="decayChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

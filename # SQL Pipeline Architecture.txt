@@ -1,0 +1,21 @@
+# SQL Pipeline Architecture
+
+This document outlines the sequential Common Table Expression (CTE) pipeline used to transform the raw ~180,500 rows of transactional data into our predictive-ready RFM Matrix.
+
+## 1. Data Cleansing CTEs
+*   **`cte_clean_dates`**: Casts string timestamps (e.g., `1/16/2018 11:45`) into standardized `YYYY-MM-DD` date formats.
+*   **`cte_filter_anomalies`**: Excludes records where the `Order Status` is `'CANCELED'` or `'SUSPECTED_FRAUD'` to prevent artificial inflation of customer value.
+*   **`cte_guest_isolation`**: Flags `NULL` Customer IDs as `'Guest_Checkout'` to exclude them from the primary RFM matrix while preserving their revenue metrics for macro-level reporting.
+
+## 2. Advanced Feature Engineering CTEs
+*   **`cte_purchase_velocity`**: Implements Window Functions (`LAG()` and `LEAD()`) partitioned by Customer ID and ordered by Date. This calculates the day-variance between consecutive orders to determine if a customer's purchasing cycle is accelerating or decelerating.
+*   **`cte_dynamic_cohorts`**: Utilizes `CASE WHEN` conditional logic based on `MIN(Order_Date)` to assign customers to distinct seasonal acquisition cohorts (e.g., "Q4 Holiday Rush" vs. "Q2 Off-Season").
+
+## 3. Final Aggregation: The RFM Matrix
+The pipeline culminates by grouping the cleaned and enriched data at the `Customer_Id` level, outputting the exact dimensions required for the BG/NBD and Gamma-Gamma Python models:
+*   **Frequency:** Total repeat purchases.
+*   **Recency:** Days elapsed between the first and last recorded purchase.
+*   **Tenure (T):** Total lifespan of the customer in the dataset.
+*   **Monetary Value:** Average revenue of repeat purchases.
+*   **Velocity Trend:** Window-function derived metric indicating purchase acceleration.
+*   **Acquisition Cohort:** Dynamically assigned seasonal group.

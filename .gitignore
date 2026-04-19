@@ -1,0 +1,59 @@
+# =============================================================================
+# .gitignore — predictive-clv-survival-analysis
+# =============================================================================
+
+# ----- Large data files (download instructions in /data/README.md) ----------
+outputs/DataCoSupplyChainDataset.csv
+outputs/tokenized_access_logs.csv
+outputs/predicted_clv_output.csv
+data/*.csv
+data/*.xlsx
+data/*.parquet
+
+# ----- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+env/
+venv/
+.venv/
+ENV/
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+*.egg
+
+# ----- Jupyter Notebooks -----------------------------------------------------
+.ipynb_checkpoints/
+*.ipynb
+
+# ----- Environment & Secrets -------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+secrets.py
+config_local.py
+
+# ----- PostgreSQL ------------------------------------------------------------
+*.pgdump
+*.sql.gz
+pg_hba.conf
+
+# ----- OS & IDE --------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.suo
+*.user
+
+# ----- Logs & temp -----------------------------------------------------------
+*.log
+*.tmp
+*.bak
