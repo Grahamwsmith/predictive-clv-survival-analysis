@@ -70,16 +70,20 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     Engineer model features from the RFM matrix.
     Returns a copy with all feature columns added.
 
-    NOTE: 'days_since_last' (= T - recency) and 'recency_ratio' (= recency/T)
-    are intentionally EXCLUDED. They are near-perfect mathematical proxies for
-    the churn label (days_since_last > 180), which causes the model to output
-    only near-0 or near-1 probabilities (label leakage). All genuine RFM
-    purchase-behaviour signals are retained.
+    ANTI-LEAKAGE DESIGN:
+    The churn label is defined as (T - recency) > 180 days. Therefore the
+    following features are EXCLUDED because the model can reconstruct the
+    label from them:
+      - recency           (direct component of the label)
+      - T                 (direct component of the label)
+      - frequency_per_month  (= frequency / (T/30), leaks T)
+      - days_since_last_order  (= T - recency, IS the label)
+      - recency_ratio          (= recency / T, proxy)
+
+    Retained features capture genuine purchase *behavior* without encoding
+    when the observation window ended.
     """
     df = df.copy()
-
-    # ── Core RFM-derived features (no leakage) ────────────────────────────
-    df["frequency_per_month"] = df["frequency"] / (df["t"] / 30.0).replace(0, np.nan)
 
     # ── Velocity ──────────────────────────────────────────────────────────
     df["velocity_ratio"]      = df["velocity_ratio"].fillna(1.0)
@@ -102,18 +106,23 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
 def get_feature_cols(df: pd.DataFrame) -> list[str]:
     """Return the list of numeric feature columns used for modeling.
 
-    Excludes 'days_since_last' and 'recency_ratio' — both are direct
-    mathematical functions of the churn label threshold and cause leakage.
+    EXCLUDED (label leakage):
+      - recency:  direct component of label (T - recency > 180)
+      - T:        direct component of label
+      - frequency_per_month:  frequency / (T/30), leaks T
+      - days_since_last_order:  T - recency, IS the label
+      - recency_ratio:  recency / T, proxy
+
+    RETAINED: features that describe purchase *behavior* without encoding
+    the observation window boundary.
     """
     base_features = [
-        "frequency",       # repeat purchase count
-        "recency",         # days first -> last purchase
-        "t",               # total observation tenure (days)
-        "frequency_per_month",
-        "velocity_ratio",
-        "log_monetary",
-        "avg_days_between_purchases",
-        "total_orders",
+        "frequency",                    # repeat purchase count
+        "velocity_ratio",               # purchase acceleration/deceleration
+        "log_monetary",                 # log(1 + avg order value)
+        "avg_days_between_purchases",   # mean inter-purchase gap
+        "latest_purchase_gap_days",     # gap before most recent purchase
+        "total_orders",                 # total order count
     ]
     # Add any one-hot columns that were generated
     dummy_cols = [c for c in df.columns if

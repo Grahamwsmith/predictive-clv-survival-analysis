@@ -111,10 +111,10 @@ The raw DataCo dataset contains 53 columns and ~180,500 rows of transactional da
 The classic BG/NBD (Buy Till You Die) model degenerates to P(alive) = 1.0 on B2B supply chain data due to contractual purchasing patterns. This project replaces it with a **supervised XGBoost binary classifier**:
 
 - **Label:** `churned = 1` if a customer has been silent for >180 days (6-month holdout).
-- **Features:** RFM metrics, frequency per month, log-scaled monetary value, velocity ratio, and acquisition cohort dummies.
-- **Anti-Leakage:** `days_since_last_order` and `recency_ratio` are intentionally excluded — they are mathematical proxies of the churn label.
+- **Features:** Purchase `frequency`, `velocity_ratio`, log-scaled monetary value, `avg_days_between_purchases`, `latest_purchase_gap_days`, `total_orders`, acquisition cohort dummies, and velocity trend dummies.
+- **Anti-Leakage:** `recency`, `T` (tenure), `frequency_per_month`, `days_since_last_order`, and `recency_ratio` are all intentionally excluded — each is a direct or indirect mathematical component of the churn label (`T - recency > 180`). Their removal ensures the model learns genuine behavioral patterns rather than reconstructing the label.
 - **Calibration:** Raw XGBoost scores are calibrated using **Isotonic Regression** (5-fold CV) to produce properly distributed probabilities rather than near-0/near-1 extremes.
-- **Validation:** 5-fold stratified cross-validation with AUC-ROC scoring.
+- **Validation:** 5-fold stratified cross-validation. XGBoost AUC: **0.8887** (±0.0089); Logistic Regression baseline AUC: 0.8018 (±0.0137).
 
 **AOV Model — Gamma-Gamma Fitter**
 
